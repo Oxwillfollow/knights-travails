@@ -15,6 +15,9 @@ const knightMoves = function (pos1, pos2) {
     );
   }
 
+  // if already on the desired position, don't move
+  if (pos1[0] === pos2[0] && pos1[1] === pos2[1]) return [pos1];
+
   // breadth-first approach
   let q = [];
   let visited = [];
@@ -31,7 +34,6 @@ const knightMoves = function (pos1, pos2) {
     );
 
     if (finalSquare) {
-      console.log("Found finish square!");
       let currentSquare = finalSquare;
       let result = [currentSquare.pos];
 
@@ -43,7 +45,7 @@ const knightMoves = function (pos1, pos2) {
       return result.reverse();
     }
 
-    q = q.concat(q, validMoves);
+    q = q.concat(validMoves);
   }
 };
 
@@ -78,8 +80,6 @@ function getValidUnvisitedMoves(square, visited = []) {
   moves.push([pos[0] + 2, pos[1] - 1]);
   // 1 down, 2 left
   moves.push([pos[0] - 2, pos[1] - 1]);
-
-  console.table(moves);
 
   moves = moves
     .filter((move) => isValidPos(move))
