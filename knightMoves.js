@@ -7,22 +7,22 @@ class ChessSquare {
   }
 }
 
-const knightMoves = function (pos1, pos2) {
+const knightMoves = function (startPos, endPos) {
   // check if input arguments are valid arrays: [0-7, 0-7]
-  if (!isValidPos(pos1) || !isValidPos(pos2)) {
+  if (!isValidPos(startPos) || !isValidPos(endPos)) {
     throw Error(
       "Invalid input! Valid input should be in following format: [0-7, 0-7], [0-7, 0-7]",
     );
   }
 
   // if already on the desired position, don't move
-  if (pos1[0] === pos2[0] && pos1[1] === pos2[1]) return [pos1];
+  if (startPos[0] === endPos[0] && startPos[1] === endPos[1]) return [startPos];
 
   // breadth-first approach
   let q = [];
   let visited = [];
 
-  let startingSquare = new ChessSquare(null, pos1);
+  let startingSquare = new ChessSquare(null, startPos);
   q.push(startingSquare);
 
   while (q.length > 0) {
@@ -30,7 +30,7 @@ const knightMoves = function (pos1, pos2) {
     let validMoves = getValidUnvisitedMoves(q.shift(), visited);
 
     let finalSquare = validMoves.find(
-      (square) => square.pos[0] === pos2[0] && square.pos[1] === pos2[1],
+      (square) => square.pos[0] === endPos[0] && square.pos[1] === endPos[1],
     );
 
     if (finalSquare) {
