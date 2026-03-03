@@ -1,3 +1,12 @@
+class ChessSquare {
+  previous = null;
+  pos = [];
+  constructor(previous, pos) {
+    this.previous = previous;
+    this.pos = pos;
+  }
+}
+
 const knightMoves = function (pos1, pos2) {
   // check if input arguments are valid arrays: [0-7, 0-7]
   if (!isValidPos(pos1) || !isValidPos(pos2)) {
@@ -10,14 +19,30 @@ const knightMoves = function (pos1, pos2) {
   let q = [];
   let visited = [];
 
-  // iterate through all possible coordinates, add them to queue. repeat with them until the goal coordinate is reached
-  q = getValidUnvisitedMoves(pos1);
+  let startingSquare = new ChessSquare(null, pos1);
+  q.push(startingSquare);
 
   while (q.length > 0) {
-    if (q[0] == pos2)
-      // add the first coordinate to visited, dequeue it and add its valid (and unvisited) moves to the end of the queue
-      visited.push(q[0]);
+    visited.push(q[0].pos);
     let validMoves = getValidUnvisitedMoves(q.shift(), visited);
+
+    let finalSquare = validMoves.find(
+      (square) => square.pos[0] === pos2[0] && square.pos[1] === pos2[1],
+    );
+
+    if (finalSquare) {
+      console.log("Found finish square!");
+      let currentSquare = finalSquare;
+      let result = [currentSquare.pos];
+
+      while (currentSquare.previous !== null) {
+        currentSquare = currentSquare.previous;
+        result.push(currentSquare.pos);
+      }
+
+      return result.reverse();
+    }
+
     q = q.concat(q, validMoves);
   }
 };
@@ -29,32 +54,45 @@ function isValidPos(pos) {
   return true;
 }
 
-function getValidUnvisitedMoves(pos, visited = []) {
+function getValidUnvisitedMoves(square, visited = []) {
   let moves = [];
 
+  const pos = square.pos;
+
   // 2 up, 1 right
-  moves.push(pos[0] + 1, pos[1] + 2);
+  moves.push([pos[0] + 1, pos[1] + 2]);
   // 2 up, 1 left
-  moves.push(pos[0] - 1, pos[1] + 2);
+  moves.push([pos[0] - 1, pos[1] + 2]);
 
   // 1 up, 2 right
-  moves.push(pos[0] + 2, pos[1] + 1);
+  moves.push([pos[0] + 2, pos[1] + 1]);
   // 1 up, 2 left
-  moves.push(pos[0] - 2, pos[1] + 1);
+  moves.push([pos[0] - 2, pos[1] + 1]);
 
   // 2 down, 1 right
-  moves.push(pos[0] + 1, pos[1] - 2);
+  moves.push([pos[0] + 1, pos[1] - 2]);
   // 2 down, 1 left
-  moves.push(pos[0] - 1, pos[1] - 2);
+  moves.push([pos[0] - 1, pos[1] - 2]);
 
   // 1 down, 2 right
-  moves.push(pos[0] + 2, pos[1] - 1);
+  moves.push([pos[0] + 2, pos[1] - 1]);
   // 1 down, 2 left
-  moves.push(pos[0] - 2, pos[1] - 1);
+  moves.push([pos[0] - 2, pos[1] - 1]);
+
+  console.table(moves);
 
   moves = moves
-    .filter((pos) => isValidPos(pos))
-    .filter((pos) => !visited.includes(pos));
+    .filter((move) => isValidPos(move))
+    .filter(
+      (move) =>
+        !visited.some(
+          (visitedMove) =>
+            visitedMove[0] === move[0] && visitedMove[1] === move[1],
+        ),
+    )
+    .map((move) => new ChessSquare(square, move));
+
+  return moves;
 }
 
 export { knightMoves };
